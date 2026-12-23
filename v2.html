@@ -1,0 +1,1231 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NOVA NEXUS | AI Research Lab</title>
+
+<style>
+:root{
+--bg:#070d18;
+--panel:#101b2b;
+--accent:#65efda;
+--muted:#a2b4c8;
+--border:#29384c;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+background:var(--bg);
+color:#e7f2ff;
+font:16px system-ui,sans-serif;
+}
+main{
+max-width:1100px;
+margin:auto;
+padding:18px;
+}
+header{
+border-bottom:1px solid var(--border);
+padding:20px;
+letter-spacing:3px;
+color:var(--accent);
+font-weight:800;
+}
+h1{
+font-size:clamp(38px,8vw,76px);
+line-height:1.05;
+margin:20px 0;
+}
+h1 span{color:var(--accent)}
+p,small{
+color:var(--muted);
+line-height:1.6;
+}
+.hero{
+background:radial-gradient(ellipse at top right,#164c49,#101b2b 70%);
+border:1px solid var(--border);
+border-radius:22px;
+padding:26px;
+margin-bottom:20px;
+}
+.panel{
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:18px;
+padding:16px;
+margin:16px 0;
+}
+.tabs,.controls{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+}
+button,input{
+font:inherit;
+border-radius:10px;
+padding:13px;
+border:1px solid #35485d;
+}
+button{
+background:#182b3e;
+color:white;
+touch-action:manipulation;
+-webkit-tap-highlight-color:transparent;
+user-select:none;
+cursor:pointer;
+}
+button.active,button.primary{
+background:var(--accent);
+color:#06251f;
+font-weight:700;
+}
+button:disabled{opacity:.4}
+input{
+background:#08121f;
+color:white;
+max-width:100%;
+font-size:16px;
+}
+.screen{
+position:relative;
+background:#02060b;
+border-radius:12px;
+overflow:hidden;
+aspect-ratio:4/3;
+border:1px solid var(--border);
+}
+video,canvas{
+position:absolute;
+inset:0;
+width:100%;
+height:100%;
+object-fit:contain;
+}
+canvas{pointer-events:none}
+.metrics{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+margin:12px 0;
+}
+.metrics div{
+background:#080f1c;
+padding:12px;
+border-radius:10px;
+overflow-wrap:anywhere;
+}
+.metrics strong{
+display:block;
+color:var(--accent);
+font-size:20px;
+}
+#arm{
+width:100%;
+height:240px;
+background:#080f1c;
+border-radius:12px;
+}
+#target{
+height:200px;
+position:relative;
+background:#080f1c;
+border-radius:12px;
+overflow:hidden;
+}
+#cursor{
+position:absolute;
+width:24px;
+height:24px;
+border:2px solid var(--accent);
+border-radius:50%;
+pointer-events:none;
+transform:translate(-50%,-50%);
+}
+#pad{
+position:absolute;
+left:60%;
+top:25%;
+width:25%;
+height:40%;
+background:#294e66;
+display:grid;
+place-items:center;
+border-radius:10px;
+font-size:12px;
+}
+#results{
+padding:14px;
+background:#080f1c;
+border-radius:10px;
+line-height:1.8;
+overflow-wrap:anywhere;
+}
+#status{
+color:var(--accent);
+font-size:14px;
+}
+footer{
+text-align:center;
+padding:30px;
+color:var(--muted);
+font-size:12px;
+}
+[hidden]{display:none!important}
+</style>
+</head>
+
+<body>
+
+<header>
+NOVA / NEXUS
+<small> · BIT RESEARCH LAB</small>
+</header>
+
+<main>
+
+<section class="hero">
+<small>PABSON DANG • 2026 / NOVA COLLEGE</small>
+
+<h1>Intelligence<br><span>in motion.</span></h1>
+
+<p>
+Explore real neural networks, human-machine
+interfaces, robotics and on-device learning.
+</p>
+
+<small>
+COMPUTER VISION / MACHINE LEARNING /
+HUMAN-MACHINE INTERACTION
+</small>
+</section>
+
+<div class="tabs" id="tabs"></div>
+
+<section class="panel">
+
+<small id="tech"></small>
+<h2 id="title"></h2>
+<p id="desc"></p>
+
+<div class="screen" id="screen">
+<video id="video" autoplay muted playsinline></video>
+<canvas id="overlay"></canvas>
+</div>
+
+<div class="controls" style="margin-top:12px">
+<button class="primary" id="start">Start AI Camera</button>
+<button id="stop">Stop / Cancel</button>
+<button id="flip">Switch Camera</button>
+</div>
+
+<p id="status" role="status">
+Select an experiment and start.
+</p>
+
+<div class="metrics">
+
+<div>
+<small>Inference</small>
+<strong id="ms">—</strong>
+</div>
+
+<div>
+<small>AI FPS</small>
+<strong id="fps">—</strong>
+</div>
+
+<div>
+<small>Result</small>
+<strong id="metric">—</strong>
+</div>
+
+</div>
+
+<div id="gesture" hidden>
+
+<h3>Touchless Interface</h3>
+
+<p>
+Move your index finger. Pinch your thumb
+and index finger over the target to activate it.
+</p>
+
+<div id="target">
+<div id="pad">ACTIVATE</div>
+<div id="cursor"></div>
+</div>
+
+</div>
+
+<div id="robot" hidden>
+
+<h3>Gesture Controlled Robotics</h3>
+
+<p>
+Move your index finger to guide the robotic arm.
+Pinch to grip the virtual payload and release to drop.
+</p>
+
+<svg id="arm" viewBox="0 0 320 220">
+
+<path d="M0 205H320" stroke="#34495e"/>
+
+<rect x="135" y="190" width="50" height="15"
+rx="4" fill="#68879e"/>
+
+<path id="links"
+fill="none"
+stroke="#65efda"
+stroke-width="12"
+stroke-linecap="round"/>
+
+<circle id="joint" r="9" fill="#c4e9ff"/>
+<circle id="tip" r="7" fill="#ffffff"/>
+
+<rect id="payload"
+x="220" y="180"
+width="20" height="20"
+rx="3" fill="#ffb86b"/>
+
+</svg>
+
+</div>
+
+<div id="train" hidden>
+
+<h3>Train Your Own AI</h3>
+
+<p>
+Capture at least five examples per class.
+Use different angles and backgrounds.
+Create at least two different classes.
+</p>
+
+<input id="label"
+placeholder="Class name e.g. Pen"
+maxlength="30">
+
+<div class="controls" style="margin-top:12px">
+
+<button id="capture">Capture Example</button>
+<button id="predict">Train AI Model</button>
+<button id="clear">Clear Training Data</button>
+
+</div>
+
+<p id="samples"></p>
+
+</div>
+
+<h3>Live Intelligence Output</h3>
+<div id="results">Waiting for AI input...</div>
+
+</section>
+
+<section class="panel">
+
+<small>ENGINEERING NOTES</small>
+<p id="notes"></p>
+
+<p>
+Camera frames are processed locally in your browser.
+AI model files require an internet connection.
+Training examples remain in memory until the page closes.
+</p>
+
+</section>
+
+<footer>
+NOVA COLLEGE<br>
+BACHELOR OF INFORMATION TECHNOLOGY<br>
+PABSON DANG INNOVATION EXHIBITION 2026
+</footer>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/hand-pose-detection@2.0.1/dist/hand-pose-detection.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js"></script>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const v = $('video');
+const c = $('overlay');
+const ctx = c.getContext('2d');
+
+const modes = [
+
+[
+'AI Vision',
+'COCO-SSD / Neural Network',
+'Detect real objects using artificial intelligence.',
+'Bounding boxes and confidence scores are neural network predictions.'
+],
+
+[
+'Gesture OS',
+'MediaPipe Hands / TensorFlow.js',
+'Control a digital interface without touching the screen.',
+'21 hand landmarks and normalized pinch detection.'
+],
+
+[
+'Motion AI',
+'MoveNet / Pose Estimation',
+'Analyze human body landmarks and joint angles.',
+'Joint angles are estimated in the two-dimensional camera image.'
+],
+
+[
+'AI Robotics',
+'Hand Tracking + Inverse Kinematics',
+'Control a virtual robotic arm using hand gestures.',
+'Analytical planar inverse kinematics. This is a digital robotics simulation.'
+],
+
+[
+'AI Studio',
+'MobileNet + Centroid Classifier',
+'Create and test your own visual AI classifier.',
+'Transfer learning using neural embeddings and nearest-centroid classification.'
+]
+
+];
+
+let mode = 0;
+let gen = 0;
+let stream = null;
+let active = false;
+let loading = false;
+let facing = 'environment';
+let models = {};
+let job = null;
+let timer = null;
+let examples = new Map();
+let centroids = null;
+let gripped = false;
+let payload = [230,190];
+let lastPinch = false;
+let hits = 0;
+let capturing = false;
+
+function status(s){
+$('status').textContent = s;
+}
+
+function result(s){
+$('results').textContent = s;
+}
+
+function buttons(){
+
+$('start').disabled = active || loading;
+
+$('stop').disabled = !active && !loading;
+
+$('capture').disabled =
+!active || mode !== 4 || capturing;
+
+$('predict').disabled =
+!active || mode !== 4 || capturing;
+
+}
+
+function stop(){
+
+gen++;
+active = false;
+loading = false;
+
+clearTimeout(timer);
+
+if(stream){
+stream.getTracks().forEach(t=>t.stop());
+}
+
+stream = null;
+
+v.pause();
+v.srcObject = null;
+
+ctx.clearRect(0,0,c.width,c.height);
+
+$('ms').textContent = '—';
+$('fps').textContent = '—';
+$('metric').textContent = '—';
+
+result('No active AI session.');
+
+status('Stopped. Ready to restart.');
+
+buttons();
+
+}
+
+function select(i){
+
+stop();
+
+mode = i;
+
+document.querySelectorAll('#tabs button')
+.forEach((b,j)=>{
+b.classList.toggle('active',i===j);
+});
+
+$('title').textContent = modes[i][0];
+$('tech').textContent = modes[i][1];
+$('desc').textContent = modes[i][2];
+$('notes').textContent = modes[i][3];
+
+$('gesture').hidden = i!==1;
+$('robot').hidden = i!==3;
+$('train').hidden = i!==4;
+
+facing = i===0 || i===4
+?'environment':'user';
+
+lastPinch = false;
+gripped = false;
+payload = [230,190];
+
+buttons();
+
+}
+
+modes.forEach((m,i)=>{
+
+const b = document.createElement('button');
+
+b.textContent = m[0];
+
+b.onclick = ()=>select(i);
+
+$('tabs').appendChild(b);
+
+});
+
+async function modelFor(i){
+
+let k = i===3?1:i;
+
+if(models[k])return models[k];
+
+await tf.ready();
+
+let m;
+
+if(k===0){
+
+m = await cocoSsd.load({
+base:'lite_mobilenet_v2'
+});
+
+}
+
+if(k===1){
+
+m = await handPoseDetection.createDetector(
+
+handPoseDetection.SupportedModels.MediaPipeHands,
+
+{
+runtime:'tfjs',
+modelType:'lite',
+maxHands:1
+}
+
+);
+
+}
+
+if(k===2){
+
+m = await poseDetection.createDetector(
+
+poseDetection.SupportedModels.MoveNet,
+
+{
+modelType:
+poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING
+}
+
+);
+
+}
+
+if(k===4){
+
+m = await mobilenet.load({
+version:2,
+alpha:0.5
+});
+
+}
+
+models[k] = m;
+
+return m;
+
+}
+
+async function start(){
+
+if(active || loading)return;
+
+let s = ++gen;
+let i = mode;
+
+loading = true;
+
+buttons();
+
+try{
+
+if(!navigator.mediaDevices?.getUserMedia){
+
+throw new Error(
+'Camera unavailable. Open this website using HTTPS in Chrome or Safari.'
+);
+
+}
+
+status('Requesting camera permission...');
+
+const st =
+await navigator.mediaDevices.getUserMedia({
+
+audio:false,
+
+video:{
+facingMode:{ideal:facing},
+width:{ideal:640},
+height:{ideal:480}
+}
+
+});
+
+if(s!==gen){
+
+st.getTracks().forEach(t=>t.stop());
+
+return;
+
+}
+
+stream = st;
+
+v.srcObject = st;
+
+await v.play();
+
+if(s!==gen)return;
+
+c.width = v.videoWidth;
+c.height = v.videoHeight;
+
+$('screen').style.aspectRatio =
+c.width+'/'+c.height;
+
+status('Loading neural network. Please wait...');
+
+if(job)await job.catch(()=>{});
+
+if(s!==gen)return;
+
+job = modelFor(i);
+
+let m = await job;
+
+if(s!==gen)return;
+
+active = true;
+loading = false;
+
+buttons();
+
+status('AI SYSTEM ONLINE');
+
+loop(s,i,m);
+
+}catch(e){
+
+if(s===gen){
+
+stop();
+
+status('Unable to start: '+e.message);
+
+}
+
+}
+
+}
+
+function line(a,b){
+
+ctx.beginPath();
+
+ctx.moveTo(a.x,a.y);
+ctx.lineTo(b.x,b.y);
+
+ctx.stroke();
+
+}
+
+function dots(points,edges){
+
+ctx.strokeStyle = '#65efda';
+ctx.fillStyle = '#ffffff';
+ctx.lineWidth = 3;
+
+edges.forEach(([a,b])=>{
+
+if(
+points[a] &&
+points[b] &&
+(points[a].score??1)>.35 &&
+(points[b].score??1)>.35
+){
+
+line(points[a],points[b]);
+
+}
+
+});
+
+points.forEach(p=>{
+
+if((p.score??1)>.35){
+
+ctx.beginPath();
+
+ctx.arc(p.x,p.y,4,0,Math.PI*2);
+
+ctx.fill();
+
+}
+
+});
+
+}
+
+function angle(a,b,d){
+
+let x=a.x-b.x;
+let y=a.y-b.y;
+let u=d.x-b.x;
+let w=d.y-b.y;
+
+let value =
+(x*u+y*w)/
+(Math.hypot(x,y)*Math.hypot(u,w)||1);
+
+return Math.round(
+
+Math.acos(
+Math.max(-1,Math.min(1,value))
+)*180/Math.PI
+
+);
+
+}
+
+function arm(x,y,pinch){
+
+let dx=x-160;
+let dy=y-190;
+
+let r=Math.max(
+5,Math.min(149,Math.hypot(dx,dy))
+);
+
+let a=Math.atan2(dy,dx);
+let q=Math.acos(r/150);
+
+let jx=160+75*Math.cos(a-q);
+let jy=190+75*Math.sin(a-q);
+
+let tx=160+r*Math.cos(a);
+let ty=190+r*Math.sin(a);
+
+$('links').setAttribute(
+'d',`M160 190 L${jx} ${jy} L${tx} ${ty}`
+);
+
+$('joint').setAttribute('cx',jx);
+$('joint').setAttribute('cy',jy);
+
+$('tip').setAttribute('cx',tx);
+$('tip').setAttribute('cy',ty);
+
+if(
+pinch &&
+Math.hypot(
+tx-payload[0],
+ty-payload[1]
+)<24
+){
+
+gripped=true;
+
+}
+
+if(!pinch)gripped=false;
+
+if(gripped)payload=[tx,ty];
+
+$('payload').setAttribute(
+'x',payload[0]-10
+);
+
+$('payload').setAttribute(
+'y',payload[1]-10
+);
+
+result(
+
+'Joint 1: '+
+Math.round((a-q)*180/Math.PI)+'° | '+
+
+'Joint 2: '+
+Math.round(2*q*180/Math.PI)+'° | '+
+
+(gripped?'Payload Gripped':'Gripper Open')
+
+);
+
+}
+
+async function loop(s,i,m){
+
+if(!active || s!==gen)return;
+
+if(capturing){
+
+timer=setTimeout(()=>loop(s,i,m),100);
+
+return;
+
+}
+
+let t=performance.now();
+
+try{
+
+if(i===0){
+
+job=m.detect(v,20,.5);
+
+}else if(i===1 || i===3){
+
+job=m.estimateHands(v,{
+flipHorizontal:false
+});
+
+}else if(i===2){
+
+job=m.estimatePoses(v);
+
+}else{
+
+job=centroids
+?embedding(m)
+:Promise.resolve(null);
+
+}
+
+let p=await job;
+
+if(s!==gen || !active)return;
+
+ctx.clearRect(0,0,c.width,c.height);
+
+ctx.font='bold 16px system-ui';
+ctx.strokeStyle='#65efda';
+ctx.fillStyle='#65efda';
+ctx.lineWidth=3;
+
+if(i===0){
+
+p.forEach(o=>{
+
+ctx.strokeRect(...o.bbox);
+
+ctx.fillText(
+
+o.class+' '+Math.round(o.score*100)+'%',
+
+o.bbox[0],
+
+Math.max(18,o.bbox[1]-5)
+
+);
+
+});
+
+$('metric').textContent=p.length+' objects';
+
+result(
+
+p.map(o=>
+o.class+' '+Math.round(o.score*100)+'%'
+).join(' • ') || 'Scanning environment...'
+
+);
+
+}
+
+else if(i===1 || i===3){
+
+if(p.length){
+
+let k=p[0].keypoints;
+
+dots(k,[
+
+[0,1],[1,2],[2,3],[3,4],
+[0,5],[5,6],[6,7],[7,8],
+[5,9],[9,10],[10,11],[11,12],
+[9,13],[13,14],[14,15],[15,16],
+[13,17],[17,18],[18,19],[19,20],
+[17,0]
+
+]);
+
+let dist=(a,b)=>Math.hypot(
+k[a].x-k[b].x,
+k[a].y-k[b].y
+);
+
+let pinch =
+dist(4,8)/Math.max(1,dist(0,9))<.35;
+
+let x=Math.max(
+0,Math.min(1,k[8].x/c.width)
+);
+
+let y=Math.max(
+0,Math.min(1,k[8].y/c.height)
+);
+
+$('metric').textContent =
+pinch?'Pinch':'Tracking';
+
+if(i===1){
+
+$('cursor').style.left=x*100+'%';
+$('cursor').style.top=y*100+'%';
+
+if(
+pinch &&
+!lastPinch &&
+x>.6 && x<.85 &&
+y>.25 && y<.65
+){
+
+hits++;
+
+$('pad').style.background =
+hits%2?'#187d70':'#294e66';
+
+}
+
+result('Touchless activations: '+hits);
+
+}else{
+
+arm(x*320,y*220,pinch);
+
+}
+
+lastPinch=pinch;
+
+}else{
+
+$('metric').textContent='No hand';
+
+lastPinch=false;
+gripped=false;
+
+result('Show one hand to the camera.');
+
+}
+
+}
+
+else if(i===2){
+
+if(p.length){
+
+let k=p[0].keypoints;
+
+dots(k,[
+
+[5,6],[5,7],[7,9],
+[6,8],[8,10],
+[5,11],[6,12],[11,12],
+[11,13],[13,15],
+[12,14],[14,16]
+
+]);
+
+let a=[5,7,9].every(j=>k[j].score>.35)
+?angle(k[5],k[7],k[9])+'°':'—';
+
+let b=[6,8,10].every(j=>k[j].score>.35)
+?angle(k[6],k[8],k[10])+'°':'—';
+
+$('metric').textContent=
+k.filter(q=>q.score>.35).length+' joints';
+
+result(
+'Left elbow: '+a+
+' | Right elbow: '+b
+);
+
+}else{
+
+$('metric').textContent='No pose';
+
+result('No human pose detected.');
+
+}
+
+}
+
+else if(p && centroids){
+
+let ranks=centroids.map(([name,z])=>[
+
+name,
+
+p.reduce((sum,n,j)=>sum+n*z[j],0)
+
+]).sort((a,b)=>b[1]-a[1]);
+
+$('metric').textContent=ranks[0][0];
+
+result(
+
+ranks.map(([n,z])=>
+
+n+': Similarity '+z.toFixed(3)
+
+).join(' | ')
+
+);
+
+}
+
+let ms=performance.now()-t;
+
+$('ms').textContent=Math.round(ms)+' ms';
+
+$('fps').textContent=
+(1000/(ms+100)).toFixed(1);
+
+timer=setTimeout(()=>loop(s,i,m),100);
+
+}catch(e){
+
+if(s===gen){
+
+stop();
+
+status('Inference error: '+e.message);
+
+}
+
+}
+
+}
+
+function norm(a){
+
+let n=Math.hypot(...a)||1;
+
+return a.map(x=>x/n);
+
+}
+
+async function embedding(m){
+
+let t=m.infer(v,true);
+
+try{
+
+return norm(Array.from(await t.data()));
+
+}finally{
+
+t.dispose();
+
+}
+
+}
+
+function sampleText(){
+
+$('samples').textContent=
+
+Array.from(examples,([n,a])=>
+
+n+': '+a.length+' samples'
+
+).join(' | ') || 'No training examples yet';
+
+}
+
+$('capture').onclick=async()=>{
+
+let n=$('label').value.trim();
+let s=gen;
+
+if(!n){
+
+status('Enter a class name first.');
+
+return;
+
+}
+
+if(!active || mode!==4 || capturing)return;
+
+capturing=true;
+
+buttons();
+
+try{
+
+if(job)await job;
+
+if(s!==gen)return;
+
+if(!examples.has(n))examples.set(n,[]);
+
+if(examples.get(n).length>=50){
+
+status('Maximum 50 examples per class.');
+
+return;
+
+}
+
+let a=await embedding(models[4]);
+
+if(s!==gen)return;
+
+examples.get(n).push(a);
+
+centroids=null;
+
+sampleText();
+
+status('Training example captured.');
+
+}catch(e){
+
+status(e.message);
+
+}finally{
+
+capturing=false;
+
+buttons();
+
+}
+
+};
+
+$('predict').onclick=()=>{
+
+if(
+
+examples.size<2 ||
+
+Array.from(examples.values())
+.some(a=>a.length<5)
+
+){
+
+status(
+'Need at least two classes with five examples each.'
+);
+
+return;
+
+}
+
+centroids=Array.from(examples,([n,a])=>[
+
+n,
+
+norm(a[0].map((_,j)=>
+
+a.reduce((sum,z)=>sum+z[j],0)/a.length
+
+))
+
+]);
+
+status(
+'Classifier trained. Show a new example to test your AI.'
+);
+
+};
+
+$('clear').onclick=()=>{
+
+examples.clear();
+
+centroids=null;
+
+sampleText();
+
+result('Training data cleared.');
+
+};
+
+$('start').onclick=start;
+
+$('stop').onclick=stop;
+
+$('flip').onclick=()=>{
+
+stop();
+
+facing=facing==='user'
+?'environment':'user';
+
+start();
+
+};
+
+document.addEventListener(
+'visibilitychange',()=>{
+
+if(document.hidden)stop();
+
+});
+
+window.addEventListener('pagehide',stop);
+
+select(0);
+
+sampleText();
+
+</script>
+
+</body>
+</html>
